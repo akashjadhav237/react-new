@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { addEmployee } from "../services/employeeService";
 
 function EmployeeForm() {
     const [formData, setFormData] = useState({
@@ -9,6 +9,8 @@ function EmployeeForm() {
     });
 
     const [errors, setErrors] = useState({});
+    const [loading, setLoading] = useState(false);
+    const [apiError, setApiError] = useState("");
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -39,16 +41,40 @@ function EmployeeForm() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+    const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        if (!validateForm()) {
-            return;
-        }
+    if (!validateForm()) {
+        return;
+    }
 
-        console.log("Employee Details:", formData);
-        alert("Form validation successful!");
-    };
+    try {
+        setLoading(true);
+        setApiError("");
+
+        const result = await addEmployee({
+            ...formData,
+            age: Number(formData.age)
+        });
+
+        alert(`Employee created successfully! ID: ${result.id}`);
+
+        setFormData({
+            name: "",
+            email: "",
+            age: ""
+        });
+
+    } catch (error) {
+        setApiError(
+            error.response?.data?.title ||
+            error.message ||
+            "Something went wrong"
+        );
+    } finally {
+        setLoading(false);
+    }
+   };
 
     return (
         <div>
@@ -87,7 +113,11 @@ function EmployeeForm() {
                     <p>{errors.age}</p>
                 </div>
 
-                <button type="submit">Register Employee</button>
+                {apiError && <p>{apiError}</p>}
+
+                <button type="submit" disabled={loading}>
+                    {loading ? "Saving..." : "Register Employee"}
+                </button>
             </form>
         </div>
     );
