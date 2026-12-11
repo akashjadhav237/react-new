@@ -1,13 +1,7 @@
-import './App.css'
-import EmployeeForm from './components/EmployeeForm'
+import EmployeePage from "./pages/EmployeePage";
 
 function App() {
-
-  return (
-    <>
-     <EmployeeForm />
-    </>
-  )
+  return <EmployeePage />;
 }
 
-export default App
+export default App;
